@@ -307,6 +307,9 @@ namespace Meets.Migrations
                     b.Property<bool>("IsOnline")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime>("MeetingDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<decimal>("OwnerId")
                         .HasColumnType("decimal(20,0)");
 
