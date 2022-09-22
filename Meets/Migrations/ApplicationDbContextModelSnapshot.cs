@@ -137,6 +137,15 @@ namespace Meets.Migrations
                     b.Property<int>("Growth")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsGeoTracking")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsInvitable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSearchable")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Job")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -186,6 +195,9 @@ namespace Meets.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasDefaultValue("");
 
+                    b.Property<string>("Telegram")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
 
@@ -220,6 +232,9 @@ namespace Meets.Migrations
                             EmailConfirmed = false,
                             FullName = "Администратор",
                             Growth = 0,
+                            IsGeoTracking = false,
+                            IsInvitable = true,
+                            IsSearchable = true,
                             Latitude = 0.0,
                             LockoutEnabled = false,
                             Longitude = 0.0,
