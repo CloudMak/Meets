@@ -3,7 +3,7 @@
  * */
 export const BottomMenuItems = {
     UserSearch: 'UserSearch',
-    Messanger: 'Messanger',
+    Meetings: 'Meetings',
     // объявления
     // ...
     LeftMenu: 'MainMenu'
