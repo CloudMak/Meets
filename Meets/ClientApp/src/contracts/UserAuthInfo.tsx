@@ -1,6 +1,7 @@
-﻿import UserDTO from "./user/UserDTO"
+﻿import IUserAuthInfo from "./IUserAuthInfo"
+import UserDTO from "./user/UserDTO"
 
-export default class UserAuthInfo {
+export default class UserAuthInfo implements IUserAuthInfo {
     userName: string = ''
     user: UserDTO
     isAuthenticated: boolean = false
