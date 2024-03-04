@@ -3,14 +3,14 @@ import UserDTO from "../contracts/user/UserDTO";
 import httpService from "./BaseService";
 
 const httpAccount = axios.create({
-    baseURL: 'http://localhost:53237/api/account/',
+    baseURL: '/',
     headers: { "Content-Type": "application/json;charset=UTF-8" }
 });
 
 const accountService = {
     // AllowAnonymous
     refreshToken: async () => {
-        const { data } = await httpAccount.post('RefreshToken');
+        const { data } = await httpAccount.post('/api/account/RefreshToken');
         return data;
     },
     revokeToken: async () => {
@@ -23,7 +23,7 @@ const accountService = {
             password
         };
 
-        const { data } = await httpAccount.post('login', JSON.stringify(payload));
+        const { data } = await httpAccount.post('/api/account/login', JSON.stringify(payload));
         return data;
     },
     getCurrentUser: async (): Promise<UserDTO> => {
@@ -39,7 +39,7 @@ const accountService = {
             confirmPassword
         };
 
-        const { data } = await httpAccount.post('register', JSON.stringify(payload));
+        const { data } = await httpAccount.post('/api/account/register', JSON.stringify(payload));
         return data;
     },
     removeAccount: async () => {

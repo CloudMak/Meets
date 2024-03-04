@@ -16,7 +16,7 @@ export default function Error() {
     let location = useLocation<IApiError>();
 
     // Обработка ситуации, когда на страницу не были переданы данные об ошибке. Если это случилось, значит данные не были переданы в state при push
-    if (!location.state) location.state = new ApiError("Отсутствуют данные об ошибке. Проблема отображения на странице.")
+    if (!location.state) location.state = new ApiError("The error data is missing. Display issue on the page.")
 
     return (
         <>

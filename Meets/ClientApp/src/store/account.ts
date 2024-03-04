@@ -6,6 +6,7 @@ import { isSignedIn } from '../common/Utils';
 //import { updateCurrentUserOrThrow } from './currentUser';
 import IUserDTO from '../contracts/user/IUserDTO';
 import { getTokenExpireTime } from '../common/Utils'
+import ApiError from '../common/ApiError';
 
 export interface IAccountState {
     currentUser: IUserDTO | null
@@ -151,8 +152,13 @@ export const register = (fullName: string, email: string, password: string, conf
         await dispatch(authReceived(true));
     } catch (error: any) {
         let message = error.response?.data.errors?.map((err: any) => err.description).join('<br/>');
-        dispatch(authFailed(message));
-        throw message;
+        let code = error.response.status;
+        // todo: send particular object with error code and message
+
+        await dispatch(authFailed(message));
+
+        throw new ApiError(message, code);
+            
     }
 };
 

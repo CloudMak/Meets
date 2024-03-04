@@ -16,6 +16,7 @@ import './Register.scss';
 import Routes from '../../common/Routes';
 import { RootState, useAppDispatch } from '../../store/createStore';
 import useAccountStore from '../../hooks/useAccountStore';
+import ApiError from '../../common/ApiError';
 
 
 
@@ -41,7 +42,7 @@ function Register() {
 
             history.push('/account/confirmEmailMessage');
         }
-        catch (err) {
+        catch (err) {            
             history.push(Routes.Error, err);
         }
     }
@@ -150,10 +151,10 @@ function Register() {
                         </div>
 
                         <div className="col-12 text-center mt-4">
-                            <button type="submit" className="Registration btn">Sign In</button>
+                            <button type="submit" className="Registration btn">Sign Up</button>
                         </div>
                         <div className="col-12 text-center mt-4">
-                            <span className="ToLogin">Already registered? <Link to="/account/login" title="Войти" className="Link ms-3">Log In</Link></span>
+                            <span className="ToLogin">Already registered? <Link to="/account/login" title="Sign In" className="Link ms-3">Sign In</Link></span>
                         </div>
                     </form>
                 </div>
