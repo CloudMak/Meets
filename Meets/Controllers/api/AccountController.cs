@@ -194,10 +194,10 @@ namespace Meets.Controllers.api
 
                 await _signInManager.SignInAsync(newUser, isPersistent: false);
 
-                EmailService emailService = new EmailService();
-                await emailService.SendEmailAsync(request.Email, 
-                                                    "Подтверждение EMail",
-                                                    $"Подтвердите ваш email по ссылке <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>кликнув здесь</a>.");
+                //EmailService emailService = new EmailService();
+                //await emailService.SendEmailAsync(request.Email, 
+                //                                    "Подтверждение EMail",
+                //                                    $"Подтвердите ваш email по ссылке <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>кликнув здесь</a>.");
 
                 var jwt = await _tokenManager.GenerateAccessToken(newUser);
                 var refreshToken = _tokenManager.GenerateRefreshToken();

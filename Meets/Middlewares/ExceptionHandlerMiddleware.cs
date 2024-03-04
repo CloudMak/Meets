@@ -61,7 +61,7 @@ namespace Meets.Middlewares
 
                     case RegistrationException ex:
 
-                        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                        context.Response.StatusCode = StatusCodes.Status400BadRequest;
                         response.errors = ex.Errors.Select(x => new Error("", x));
                         break;
 

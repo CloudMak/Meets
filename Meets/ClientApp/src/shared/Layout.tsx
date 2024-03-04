@@ -79,13 +79,13 @@ function Layout() {
                                 <div className="container-xl">
                                     <Switch>
 
-
                                         <Route exact path="/" render={(routeProps) => {
                                             return account.isSignedIn ? <UserSearch /> : <Login />
                                         }} />
 
+                                        <Route path={Routes.Error} render={() => <Error />} />
 
-                                            <>
+                                        <>
                                             <ProtectedRoute path={Routes.UserCard} render={(routeProps) => (
                                                     <UserCard />
 
@@ -108,8 +108,7 @@ function Layout() {
                                                     <NotificationList />
                                                 )} />
                                             <ProtectedRoute path={Routes.TimeTable} render={() => <TimeTable />} />
-                                                <Route path={Routes.Error} render={() => <Error />} />
-                                            </>
+                                        </>
                                         
                                     </Switch>
                                 </div>
