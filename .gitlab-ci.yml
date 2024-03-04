@@ -26,6 +26,9 @@
          $currentRetry = $currentRetry + 1;         
      } while (!$success -and $currentRetry -le 4) 
      rm $PATH_SITE\* -r -fo
+     
+     dotnet ef database update --project "Meets/Meets.csproj" --startup-project "Meets/Meets.csproj" --context ApplicationDbContext
+     
      dotnet publish "Meets/Meets.csproj" -c Release -o $PATH_SITE
      Start-WebAppPool -Name "$NAME_POOL" -Passthru
      Start-WebSite -Name "$NAME_SITE" -Passthru
