@@ -117,7 +117,7 @@ test5:
   when: manual
 
 
-prod:
+meets-demo-personal:
   stage: deploy
   tags:
     - vw-app-prod-1
