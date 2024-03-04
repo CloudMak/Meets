@@ -115,3 +115,16 @@ test5:
     NAME_POOL: test5
     PATH_SITE: C:\inetpub\test5
   when: manual
+
+
+prod:
+  stage: deploy
+  tags:
+    - vw-app-prod-1
+  script:
+    - !reference [.deployToStand, script]
+  variables:
+    NAME_SITE: meets-demo-personal
+    NAME_POOL: meets-demo-personal
+    PATH_SITE: C:\inetpub\meets-demo-personal
+  when: manual
