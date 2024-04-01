@@ -215,7 +215,7 @@ namespace Meets
 
             app.UseStatusCodePagesWithReExecute("/statuscode/{0}");
 
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
             app.UseStaticFiles();
             app.UseSpaStaticFiles();
 
