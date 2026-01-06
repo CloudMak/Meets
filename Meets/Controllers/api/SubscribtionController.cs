@@ -4,7 +4,6 @@ using Meets.Exceptions;
 using Meets.Extensions;
 using Meets.Infrastructure;
 using Meets.Models;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;

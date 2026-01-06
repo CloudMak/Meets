@@ -15,7 +15,6 @@ using Meets.Domain;
 using AutoMapper;
 using System.IO;
 using Microsoft.AspNetCore.Hosting;
-using System.Dynamic;
 using Meets.Controllers.api.dto.User;
 using System.Security.Claims;
 using Meets.Exceptions;

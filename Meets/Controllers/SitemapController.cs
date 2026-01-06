@@ -8,11 +8,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
-using SimpleSiteMap;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 
 namespace Meets.Controllers
 {

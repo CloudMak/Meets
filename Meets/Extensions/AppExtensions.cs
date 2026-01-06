@@ -1,59 +1,30 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.HttpsPolicy;
-using Microsoft.EntityFrameworkCore;
+using AutoMapper;
 using Meets.Data;
+using Meets.Middlewares;
+using Meets.Models;
+using Meets.Models.Automapper;
+using Meets.Services;
+using Meets.Settings;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.SpaServices.ReactDevelopmentServer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Meets.Models;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.AspNetCore.Http;
-using AutoMapper;
-using Meets.Models.Automapper;
-using Meets.Properties;
-using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Meets.Extensions;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.SpaServices.ReactDevelopmentServer;
-using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Http.Features;
-using Meets.Settings;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System;
 using System.Text;
-using System.Security.Claims;
-using Meets.Services;
-using Meets.Infrastructure;
-using Meets.Middlewares;
+using System.Text.Json.Serialization;
 
-namespace Meets
+namespace Meets.Extensions
 {
-    public class Startup
+    public static class AppExtensions
     {
-        public Startup(IWebHostEnvironment env, IConfiguration configuration)
-        {
-            //var builder = new ConfigurationBuilder()
-            //    .SetBasePath(env.ContentRootPath)
-            //    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-            //    .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true)
-            //    .AddEnvironmentVariables();
-
-
-            //Configuration = builder.Build();
-            Configuration = configuration;
-        }
-
-        public IConfiguration Configuration { get; }
-
-        public void ConfigureServices(IServiceCollection services)
+        public static void AddAppServices(this WebApplicationBuilder builder)
         {
             //services.Configure<FormOptions>(options =>
             //{
@@ -66,16 +37,16 @@ namespace Meets
             //    options.MaxRequestBodySize = int.MaxValue;
             //});
 
-            services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection"))
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
                         .UseLazyLoadingProxies());
 
-            services.AddIdentity<ApplicationUser, ApplicationRole>(options => options.SignIn.RequireConfirmedAccount = false)
+            builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options => options.SignIn.RequireConfirmedAccount = false)
                 .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddDefaultTokenProviders()
                 .AddDefaultUI();
 
-            services.Configure<IdentityOptions>(options =>
+            builder.Services.Configure<IdentityOptions>(options =>
             {
                 // Default Password settings.
                 options.Password.RequireDigit = true;
@@ -86,17 +57,17 @@ namespace Meets
                 options.Password.RequiredUniqueChars = 1;
             });
 
-            services.Configure<JwtConfiguration>(Configuration.GetSection("JwtConfiguration"));
+            builder.Services.Configure<JwtConfiguration>(builder.Configuration.GetSection("JwtConfiguration"));
 
-            services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
+            builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
             {
-                // настройка включает возможность ловить ModelValidationError в ExceptionHandlerMiddleware
+                // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ ModelValidationError пїЅ ExceptionHandlerMiddleware
                 options.SuppressModelStateInvalidFilter = true;
             });
 
-            services.AddScoped<Services.TokenManager>();
+            builder.Services.AddScoped<Services.TokenManager>();
 
-            services.AddScoped<NotificationService>();
+            builder.Services.AddScoped<NotificationService>();
 
             //services.AddScoped<IUserService, UserService>();
 
@@ -109,7 +80,7 @@ namespace Meets
             //    .AddIdentityServerJwt();
 
 
-            services.AddSession();
+            builder.Services.AddSession();
 
 
             // Auto Mapper Configurations
@@ -118,17 +89,17 @@ namespace Meets
                 mc.AddProfile(new MappingProfile());
             });
             IMapper mapper = mapperConfig.CreateMapper();
-            services.AddSingleton(mapper);
+            builder.Services.AddSingleton(mapper);
 
-            services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
+            builder.Services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
 
 
 
-            services.AddMvc(option => option.EnableEndpointRouting = false)
+            builder.Services.AddMvc(option => option.EnableEndpointRouting = false)
                 .AddJsonOptions(opt => opt.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
             // .AddJsonOptions(x => x.JsonSerializerOptions.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore); ;
 
-            services.AddAuthentication(x =>
+            builder.Services.AddAuthentication(x =>
             {
                 x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -137,9 +108,9 @@ namespace Meets
                 {
                     o.TokenValidationParameters = new TokenValidationParameters()
                     {
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["JwtConfiguration:AccessTokenSecret"])),
-                        ValidIssuer = Configuration["JwtConfiguration:Issuer"],
-                        ValidAudience = Configuration["JwtConfiguration:Audience"],
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JwtConfiguration:AccessTokenSecret"])),
+                        ValidIssuer = builder.Configuration["JwtConfiguration:Issuer"],
+                        ValidAudience = builder.Configuration["JwtConfiguration:Audience"],
                         ValidateIssuerSigningKey = true,
                         ValidateIssuer = true,
                         ValidateAudience = true,
@@ -147,7 +118,7 @@ namespace Meets
                     };
                 });
 
-            services.AddControllers()
+            builder.Services.AddControllers()
                 .AddJsonOptions(x =>
                 {
                     // serialize enums as strings in api responses (e.g. Role)
@@ -162,16 +133,16 @@ namespace Meets
             //services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
             //    .AddEntityFrameworkStores<ApplicationDbContext>();
 
-            services.AddControllersWithViews();
-            services.AddRazorPages()
+            builder.Services.AddControllersWithViews();
+            builder.Services.AddRazorPages()
                 .AddRazorRuntimeCompilation();
 
-            // настройки сессии
-            services.AddHttpContextAccessor();
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+            builder.Services.AddHttpContextAccessor();
 
-            // настройка работы с сессией
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             // https://docs.microsoft.com/ru-ru/aspnet/core/fundamentals/app-state?view=aspnetcore-5.0
-            services.AddDistributedMemoryCache();
+            builder.Services.AddDistributedMemoryCache();
             //services.AddSession();
             //services.AddSession(options =>
             //{
@@ -182,22 +153,24 @@ namespace Meets
 
 
             // In production, the React files will be served from this directory
-            services.AddSpaStaticFiles(configuration =>
-            {
-                configuration.RootPath = "ClientApp/build";
-            });
-
+            if (!builder.Environment.IsDevelopment())
+                builder.Services.AddSpaStaticFiles(configuration =>
+                {
+                    configuration.RootPath = "ClientApp/build";
+                });
         }
-
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        
+        
+        public static void AddApp(this WebApplication app)
         {
-            var httpContextAccessor = app.ApplicationServices.GetRequiredService<IHttpContextAccessor>();
+            var env = app.Environment;
+            var httpContextAccessor = app.Services.GetRequiredService<IHttpContextAccessor>();
             UrlHelperExtensions.Configure(httpContextAccessor);
 
             app.UseCheckUnsupportedBrowser();
-
-            Resources.Culture = System.Globalization.CultureInfo.CurrentCulture;
-            // данная настройка возвращает Response заголовок Content-Language
+            
+            Meets.Properties.Resources.Culture = System.Globalization.CultureInfo.CurrentCulture;
+            // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ Response пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ Content-Language
             // https://developer.mozilla.org/ru/docs/Web/HTTP/Headers/Accept-Language
             // https://developer.mozilla.org/ru/docs/Web/HTTP/Headers/Content-Language
             // https://developer.mozilla.org/en-US/docs/Web/HTTP/Content_negotiation
@@ -222,8 +195,11 @@ namespace Meets
             app.UseStatusCodePagesWithReExecute("/statuscode/{0}");
 
             app.UseHttpsRedirection();
-            app.UseStaticFiles();
-            app.UseSpaStaticFiles();
+            app.UseStaticFiles(); 
+            if (!env.IsDevelopment())
+            {
+                app.UseSpaStaticFiles();
+            }
 
             app.UseRouting();
 
@@ -268,8 +244,6 @@ namespace Meets
                     spa.UseReactDevelopmentServer(npmScript: "start");
                 }
             });
-
         }
-
     }
 }
