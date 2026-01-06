@@ -1,5 +1,4 @@
-﻿using Meets.Controllers.api.dto;
-using Meets.Controllers.api.dto.Learning;
+﻿using Meets.Controllers.api.dto.Learning;
 using Meets.Data;
 using Meets.Extensions;
 using Meets.Infrastructure;
