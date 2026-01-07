@@ -1,10 +1,8 @@
 using AutoMapper;
 using Meets.Data;
-using Meets.Middlewares;
 using Meets.Models;
 using Meets.Models.Automapper;
 using Meets.Services;
-using Meets.Settings;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -26,6 +24,7 @@ namespace Meets.Extensions
     {
         public static void AddAppServices(this WebApplicationBuilder builder)
         {
+            // Todo: Check when it can be necessary
             //services.Configure<FormOptions>(options =>
             //{
             //    options.MultipartBodyLengthLimit = int.MaxValue; //268435456
@@ -35,6 +34,18 @@ namespace Meets.Extensions
             //{
             //    options.AllowSynchronousIO = true;
             //    options.MaxRequestBodySize = int.MaxValue;
+            //});
+            //services.AddIdentityServer()
+            //    .AddApiAuthorization<ApplicationUser, ApplicationDbContext>();
+
+            //services.AddAuthentication()
+            //    .AddIdentityServerJwt();
+            //services.AddSession();
+            //services.AddSession(options =>
+            //{
+            //    options.IdleTimeout = TimeSpan.FromSeconds(10);
+            //    options.Cookie.HttpOnly = true;
+            //    options.Cookie.IsEssential = true;
             //});
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -46,42 +57,26 @@ namespace Meets.Extensions
                 .AddDefaultTokenProviders()
                 .AddDefaultUI();
 
-            builder.Services.Configure<IdentityOptions>(options =>
-            {
-                // Default Password settings.
-                options.Password.RequireDigit = true;
-                options.Password.RequireLowercase = false;
-                options.Password.RequireNonAlphanumeric = false;
-                options.Password.RequireUppercase = false;
-                options.Password.RequiredLength = 8;
-                options.Password.RequiredUniqueChars = 1;
-            });
-
-            builder.Services.Configure<JwtConfiguration>(builder.Configuration.GetSection("JwtConfiguration"));
+            builder.AddJwtServices();
 
             builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
             {
-                // ��������� �������� ����������� ������ ModelValidationError � ExceptionHandlerMiddleware
+                // ModelValidationError ExceptionHandlerMiddleware
                 options.SuppressModelStateInvalidFilter = true;
             });
 
-            builder.Services.AddScoped<Services.TokenManager>();
-
             builder.Services.AddScoped<NotificationService>();
-
-            //services.AddScoped<IUserService, UserService>();
-
-            //services.AddScoped<IJwtUtils, JwtUtils>();
-
-            //services.AddIdentityServer()
-            //    .AddApiAuthorization<ApplicationUser, ApplicationDbContext>();
-
-            //services.AddAuthentication()
-            //    .AddIdentityServerJwt();
-
-
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("SpaCors", policy =>
+                {
+                    policy
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials(); // only if you use cookies/auth
+                });
+            });
             builder.Services.AddSession();
-
 
             // Auto Mapper Configurations
             var mapperConfig = new MapperConfiguration(mc =>
@@ -93,30 +88,6 @@ namespace Meets.Extensions
 
             builder.Services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
 
-
-
-            builder.Services.AddMvc(option => option.EnableEndpointRouting = false)
-                .AddJsonOptions(opt => opt.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
-            // .AddJsonOptions(x => x.JsonSerializerOptions.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore); ;
-
-            builder.Services.AddAuthentication(x =>
-            {
-                x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
-                .AddJwtBearer(o =>
-                {
-                    o.TokenValidationParameters = new TokenValidationParameters()
-                    {
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JwtConfiguration:AccessTokenSecret"])),
-                        ValidIssuer = builder.Configuration["JwtConfiguration:Issuer"],
-                        ValidAudience = builder.Configuration["JwtConfiguration:Audience"],
-                        ValidateIssuerSigningKey = true,
-                        ValidateIssuer = true,
-                        ValidateAudience = true,
-                        ClockSkew = TimeSpan.Zero
-                    };
-                });
 
             builder.Services.AddControllers()
                 .AddJsonOptions(x =>
@@ -133,24 +104,15 @@ namespace Meets.Extensions
             //services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
             //    .AddEntityFrameworkStores<ApplicationDbContext>();
 
-            builder.Services.AddControllersWithViews();
-            builder.Services.AddRazorPages()
-                .AddRazorRuntimeCompilation();
+            // Uncomment when need to access to scafolded identity razor pages (Areas/Identity/Pages)
+            //builder.Services.AddControllersWithViews();
+            //builder.Services.AddRazorPages()
+            //    .AddRazorRuntimeCompilation();
 
-            // ��������� ������
             builder.Services.AddHttpContextAccessor();
 
-            // ��������� ������ � �������
             // https://docs.microsoft.com/ru-ru/aspnet/core/fundamentals/app-state?view=aspnetcore-5.0
             builder.Services.AddDistributedMemoryCache();
-            //services.AddSession();
-            //services.AddSession(options =>
-            //{
-            //    options.IdleTimeout = TimeSpan.FromSeconds(10);
-            //    options.Cookie.HttpOnly = true;
-            //    options.Cookie.IsEssential = true;
-            //});
-
 
             // In production, the React files will be served from this directory
             if (!builder.Environment.IsDevelopment())
@@ -158,8 +120,7 @@ namespace Meets.Extensions
                 {
                     configuration.RootPath = "ClientApp/build";
                 });
-        }
-        
+        }        
         
         public static void AddApp(this WebApplication app)
         {
@@ -170,7 +131,7 @@ namespace Meets.Extensions
             app.UseCheckUnsupportedBrowser();
             
             Meets.Properties.Resources.Culture = System.Globalization.CultureInfo.CurrentCulture;
-            // ������ ��������� ���������� Response ��������� Content-Language
+            // Response Content-Language
             // https://developer.mozilla.org/ru/docs/Web/HTTP/Headers/Accept-Language
             // https://developer.mozilla.org/ru/docs/Web/HTTP/Headers/Content-Language
             // https://developer.mozilla.org/en-US/docs/Web/HTTP/Content_negotiation
@@ -186,59 +147,31 @@ namespace Meets.Extensions
             }
             else
             {
-                app.UseDeveloperExceptionPage();
-                //app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                app.UseExceptionHandler("/error");
                 app.UseHsts();
             }
-
             app.UseStatusCodePagesWithReExecute("/statuscode/{0}");
-
             app.UseHttpsRedirection();
             app.UseStaticFiles(); 
             if (!env.IsDevelopment())
             {
                 app.UseSpaStaticFiles();
             }
-
             app.UseRouting();
-
+            app.UseCors("SpaCors");
             app.UseCustomExceptionHandler();
-
-            app.UseMiddleware<JwtMiddleware>();
-
+            app.UseJwt();
             app.UseAuthentication();
             app.UseAuthorization();
-
             app.UseSession();
 
-            //app.UseEndpoints(endpoints =>
-            //{
-            //    endpoints.MapControllerRoute(
-            //        name: "default",
-            //        pattern: "{controller=Home}/{action=Index}/{id?}");
-            //    endpoints.MapRazorPages();
-            //});
-
-            app.UseMvc(routes =>
+            app.UseEndpoints(endpoints =>
             {
-                routes.MapRoute(
-                   name: "area",
-                   template: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
-
-                //routes.MapRoute(
-                //   name: "main",
-                //   template: "{controller}/{action}/{id?}");
-
-                //routes.MapRoute(
-                //    name: "default",
-                //    template: "{controller=Event}/{action=Search}/{id?}");
+                endpoints.MapControllers();
             });
-
             app.UseSpa(spa =>
             {
                 spa.Options.SourcePath = "ClientApp";
-
                 if (env.IsDevelopment())
                 {
                     spa.UseReactDevelopmentServer(npmScript: "start");
