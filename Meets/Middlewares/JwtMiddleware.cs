@@ -20,7 +20,7 @@ namespace Meets.Middlewares
             //_db = db;
         }
 
-        public async Task Invoke(HttpContext context, TokenManager tokenManager, ApplicationDbContext db/*IUserService userService, IJwtUtils jwtUtils*/)
+        public async Task Invoke(HttpContext context, TokenManager tokenManager, ApplicationDbContext db)
         {
             var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
             var userId = tokenManager.ValidateJwtToken(token); //jwtUtils.ValidateJwtToken(token);
