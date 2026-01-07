@@ -43,6 +43,33 @@
     <None Remove="$(SpaRoot)**" />
     <None Remove="Controllers\api\dto\Subscribtion\**" />
     <None Include="$(SpaRoot)**" Exclude="$(SpaRoot)node_modules\**" />
+    <Content Update="appsettings.dev1.json">
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+    <Content Update="appsettings.dev2.json">
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+    <Content Update="appsettings.dev3.json">
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+    <Content Update="appsettings.dev4.json">
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+    <Content Update="appsettings.dev5.json">
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+    <Content Update="appsettings.dev6.json">
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+    <Content Update="appsettings.dev7.json">
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+    <Content Update="appsettings.Development.json">
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
+    <Content Update="appsettings.Production.json">
+      <DependentUpon>appsettings.json</DependentUpon>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
@@ -227,7 +254,6 @@
   <ItemGroup>
     <Folder Include="ClientApp\src\styles\fonts\" />
     <Folder Include="Migrations\" />
-    <Folder Include="Extentions\" />
     <Folder Include="wwwroot\content\events\1\" />
     <Folder Include="wwwroot\content\events\2\" />
     <Folder Include="wwwroot\content\events\31\" />
