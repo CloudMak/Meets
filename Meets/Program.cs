@@ -6,4 +6,5 @@ builder.AddAppServices();
 
 var app = builder.Build();
 app.AddApp();
+app.SeedDatabase();
 app.Run();

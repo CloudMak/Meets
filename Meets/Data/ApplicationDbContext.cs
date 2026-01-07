@@ -26,10 +26,6 @@ namespace Meets.Data
 
         public virtual DbSet<Fact> Facts { get; set; }
 
-
-
-
-
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
@@ -49,9 +45,6 @@ namespace Meets.Data
                 .Property(e => e.Tags)
                 .IsRequired();
 
-
-
-
             modelBuilder.Entity<Subscribtion>()
                 .HasOne(x => x.Target)
                 .WithMany(x => x.Subscribers)
@@ -66,7 +59,6 @@ namespace Meets.Data
 
             modelBuilder.Entity<Subscribtion>()
                 .HasKey(l => new { l.OwnerId, l.TargetId });
-
 
             modelBuilder.Entity<Meeting>()
                 .HasOne(x => x.Target)
@@ -83,20 +75,14 @@ namespace Meets.Data
             modelBuilder.Entity<Meeting>()
                 .HasKey(l => l.Id);
 
-
-
-
             modelBuilder.Entity<Message>()
                 .HasOne(x => x.Meeting)
                 .WithMany(x => x.Messages)
                 .HasForeignKey(x => x.MeetingId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-
             modelBuilder.Entity<Message>()
                 .HasKey(l => new { l.Id, l.MeetingId });
-
-
 
             modelBuilder.Entity<Notification>()
                 .HasOne(x => x.Sender)
@@ -115,7 +101,6 @@ namespace Meets.Data
                 .WithMany(x => x.Notifications)
                 .HasForeignKey(x => x.MeetingId)
                 .OnDelete(DeleteBehavior.NoAction);
-
 
             modelBuilder.Entity<Learning>()
                 .HasOne(x => x.User)
@@ -136,11 +121,6 @@ namespace Meets.Data
                 .HasOne(x => x.User)
                 .WithMany(x => x.Activities)
                 .HasForeignKey(x => x.UserId);
-
-
-
-
-
 
             modelBuilder.Entity<ApplicationRole>().HasData(
                 new ApplicationRole 
